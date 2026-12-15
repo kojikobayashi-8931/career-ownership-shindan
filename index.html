@@ -8,15 +8,15 @@
   <!-- OGP -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NODIA">
-  <meta property="og:title" content="キャリアオーナーシップ診断 | NODIA">
-  <meta property="og:description" content="自社のキャリアオーナーシップ推進環境を診断します。経営・制度・文化・管理職支援の観点から現在地を把握し、次のステップを見つけてください。">
-  <meta property="og:image" content="https://kojikobayashi-8931.github.io/career-ownership-shindan/logo.png">
+  <meta property="og:title" content="キャリアオーナーシップ推進度診断 | NODIA">
+  <meta property="og:description" content="経営方針・制度・職場の支援・社員の行動など6つの観点から、自社のキャリアオーナーシップ推進度と最初に見直すポイントがわかります。人事・HRBP向け／無料・全24問・約5分。">
+  <meta property="og:image" content="https://kojikobayashi-8931.github.io/career-ownership-shindan/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="キャリアオーナーシップ診断 | NODIA">
-  <meta name="twitter:description" content="自社のキャリアオーナーシップ推進環境を診断します。経営・制度・文化・管理職支援の観点から現在地を把握し、次のステップを見つけてください。">
-  <meta name="twitter:image" content="https://kojikobayashi-8931.github.io/career-ownership-shindan/logo.png">
+  <meta name="twitter:title" content="キャリアオーナーシップ推進度診断 | NODIA">
+  <meta name="twitter:description" content="経営方針・制度・職場の支援・社員の行動など6つの観点から、自社のキャリアオーナーシップ推進度と最初に見直すポイントがわかります。人事・HRBP向け／無料・全24問・約5分。">
+  <meta name="twitter:image" content="https://kojikobayashi-8931.github.io/career-ownership-shindan/ogp.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -542,9 +542,29 @@
     </div>
   </section>
 
+  <!-- v2（新版）の描画先。ルーターがv2のときだけ表示・初期化する -->
+  <div id="v2-root" class="v2-root" hidden></div>
+
   <!-- 印刷用（非表示） -->
   <div id="print-area" class="print-area" hidden></div>
 
-  <script src="js/main.js" defer></script>
+  <!-- ==================== バージョンルーター ====================
+       単一の設定でv1/v2を切り替える。本番既定は現行版(v1)。
+       プレビューでは ?v=2 を付けるとv2を確認できる。
+       （公開時は下の DEFAULT_VERSION を 'v2' に変更するだけ） -->
+  <script>
+    (function () {
+      var DEFAULT_VERSION = 'v2'; // ← 本番既定（v2公開）。v1へ戻す場合は 'v1' に変更する
+      var params = new URLSearchParams(location.search);
+      var q = params.get('v') || params.get('version');
+      var version = (q === '2' || q === 'v2') ? 'v2'
+                  : (q === '1' || q === 'v1') ? 'v1'
+                  : DEFAULT_VERSION;
+      document.documentElement.setAttribute('data-cos-version', version);
+      // 稼働するのは常にどちらか一方のJSのみ（二重初期化を防ぐ）
+      var file = (version === 'v2') ? 'js/v2.js' : 'js/main.js';
+      document.write('<script src="' + file + '" defer><\/script>');
+    })();
+  </script>
 </body>
 </html>
