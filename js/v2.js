@@ -208,6 +208,11 @@
     copy: {
       audience: '人事・HRBP向け｜無料',
       serviceName: 'キャリアオーナーシップ推進度診断',
+      // ファーストビュー（HTML/CSSで構築）
+      heroMainTitle: 'キャリアオーナーシップ診断',
+      heroSubtitle: '自社のキャリア自律支援の現在地を可視化する。',
+      heroDescription: '経営方針・制度・職場の支援・社員の行動など6つの観点から、自社の強みと課題を明らかにし、次に取り組むべきアクションを導き出します。',
+      // 旧コピー（互換のため保持）
       heroTitle: 'キャリア面談や研修は、社員の次の行動につながっていますか？',
       heroLead: '経営方針、制度、職場の支援、社員の行動など6つの観点から、自社の強みと、最初に見直したいポイントがわかります。',
       ctaMain: '無料で自社の推進度を診断する',
@@ -273,6 +278,93 @@
       firstStep: 'うまくいっている支援の好事例を集め、別部門でも再現できるか試しましょう。',
       d30: '支援の好事例を集める', d60: '別部門で再現を試す', d90: '展開先での継続率',
       ctaLabel: '他部署への展開を相談する',
+    },
+  };
+
+  /* 詳細レポート用コンテンツ（観点別の解説。スコア帯で出し分け） */
+  const DOMAIN_NARRATIVE = {
+    E: {
+      high: '経営層がキャリア自律支援の意義を明確に発信できており、全社の取り組みの土台ができています。メッセージを施策や評価と結びつけ、継続的に発信していく段階です。',
+      mid: '方針は示されつつありますが、現場まで一貫して伝わりきっていない可能性があります。「なぜ取り組むのか」を短い言葉で繰り返し発信することが有効です。',
+      low: 'キャリア自律を支援する目的が、まだ全社で共有されていない状態です。まず経営と人事で狙いを言語化することが出発点になります。',
+    },
+    S: {
+      high: '社員が使える制度・機会が整い、実際に活用されています。利用状況を定点で確認し、使われていない制度を見直す段階です。',
+      mid: '制度は一定整っているものの、認知・活用に差がある可能性があります。棚卸しと利用動線の整理が効果的です。',
+      low: '自律的なキャリア形成を後押しする制度・機会が十分に整っていない状態です。まず現状の棚卸しから始めるとよいでしょう。',
+    },
+    C: {
+      high: '挑戦や希望を話しやすい風土があり、行動につながりやすい土壌です。好事例を可視化し、横展開していく段階です。',
+      mid: '話しやすさに部署差がある可能性があります。心理的なハードルの所在を把握することが有効です。',
+      low: '挑戦や異動希望を話しづらい雰囲気がある可能性があります。まず率直な声を匿名で把握することが第一歩です。',
+    },
+    M: {
+      high: '管理職が面談やキャリア対話を機能させられています。好事例の共有で全体の底上げを図る段階です。',
+      mid: '面談の質に管理職間でばらつきがある可能性があります。共通ガイドの提供が効果的です。',
+      low: '管理職がキャリア支援を担う準備が十分でない可能性があります。面談の実態把握と支援ツールの提供が有効です。',
+    },
+    A: {
+      high: '社員が自ら考え行動する動きが生まれています。行動を次につなげる場を継続的に設ける段階です。',
+      mid: '一部の社員に自律的な行動が見られますが、全体への広がりはこれからです。行動のきっかけづくりが有効です。',
+      low: '社員が自らキャリアを選び行動する機会がまだ限られている状態です。小さな選択・行動の後押しから始めるとよいでしょう。',
+    },
+    D: {
+      high: '取り組みの状況をデータで把握し、改善に活かせています。指標を定点観測し施策と結びつける段階です。',
+      mid: '一部は可視化されていますが、全体像の把握はこれからです。見るべき指標の優先順位づけが有効です。',
+      low: '取り組みの状況がまだ見えにくい状態です。まず何を把握したいかを決め、見える化する範囲を絞ることが第一歩です。',
+    },
+  };
+
+  /** スコア帯（high>=70 / mid>=40 / low）を返す */
+  function scoreBand(score) {
+    if (score >= 70) return 'high';
+    if (score >= 40) return 'mid';
+    return 'low';
+  }
+
+  /* 課題への取り組み施策例（一般論。NODIAの支援領域を自然に併記） */
+  const PLAYBOOK = {
+    E: {
+      items: [
+        { title: '目的の言語化と発信', purpose: '「なぜ自社がキャリア自律を支援するのか」という問いに、経営と人事が同じ言葉で答えられる状態をつくります。目的が曖昧なままでは、現場は「また新しい施策か」と受け止め、取り組みが長続きしません。', how: '経営と人事で、支援の狙い（事業戦略や人材戦略とのつながり）を1〜2文に整理します。その言葉を経営メッセージ・管理職会議・社内報など複数のチャネルで、一度きりにせず繰り返し発信し、現場の具体的な行動と結びつけて伝えます。', pitfall: '通達を一度出しただけで「伝えた」とみなしてしまい、日々の行動や評価と結びつかないまま、メッセージが形骸化してしまうこと。' },
+        { title: '方針と施策の接続', purpose: '発信したメッセージと、実際の制度・評価・運用が矛盾しない状態をつくります。言葉と仕組みがずれていると、社員は「本音では求められていない」と受け取ってしまいます。', how: '掲げた方針が、既存の人事制度・評価基準・上長の期待と食い違っていないかを点検し、ずれている箇所から優先的に見直します。大きな制度改定を待たず、小さな整合から着手します。', pitfall: '旗振りの言葉だけが先行し、制度や評価が従来のままで、社員の実感が伴わないこと。' },
+      ],
+      nodia: '経営・人事の方針設計や、制度との整合づくりは、NODIAの組織・人事コンサルティングでご支援できる領域です。',
+    },
+    S: {
+      items: [
+        { title: '制度・機会の棚卸し', purpose: '社員が実際に使える制度・機会を一覧化し、「何があり、何が足りず、何が重複しているか」を客観的に把握します。制度は作ること以上に、使われているかを確認することが重要です。', how: '社内公募・異動希望・学習支援・越境や副業などの機会を洗い出し、それぞれの利用実績（申請数・利用率）と並べて確認します。使われていない制度は、周知不足なのか設計上の問題なのかを切り分けます。', pitfall: '制度は整っているのに社員に知られていない、あるいは知られていても使いにくく、結局活用されないまま放置されること。' },
+        { title: '利用動線の整理', purpose: '制度を「知ってから使うまで」のハードルを下げ、社員が迷わず最初の一歩を踏み出せるようにします。', how: '希望申請や相談の流れ（誰に・どこで・どう申し込むか）を明文化し、まず一部の部署で小さく試行して、つまずきやすい箇所を洗い出しながら改善します。', pitfall: '手続きや承認が複雑で、申請にたどり着く前に社員があきらめてしまうこと。' },
+      ],
+      nodia: '制度設計・運用の見直しや利用促進の設計は、NODIAの人事コンサルティングでご一緒できます。',
+    },
+    C: {
+      items: [
+        { title: '率直な声の把握', purpose: '「挑戦や異動希望を話しづらい」と感じる理由と、その程度の部署差を正確につかみます。風土は印象で語られがちなので、まず事実を集めることから始めます。', how: '挑戦や希望をためらう理由を匿名で聞き取り（サーベイや1on1メモの集約など）、部署・階層ごとの違いを可視化します。特に声が出にくい層の実態に注目します。', pitfall: '記名式や上長同席で聞いてしまい、本音が出ないまま「特に問題はない」と誤認してしまうこと。' },
+        { title: '越境・交流の機会づくり', purpose: '社員が自分のキャリアを考えるきっかけを、日常の中に増やします。視野が広がることで、自律的な行動が生まれやすくなります。', how: '部署横断の経験共有会、他部署の仕事を体験するジョブシャドウ、社内の挑戦事例の紹介などを、小さく試して反応を見ながら段階的に広げます。', pitfall: 'もともと意欲の高い一部の社員だけが参加し、本当に届けたい層に広がらないこと。' },
+      ],
+      nodia: '風土の診断や、対話・交流施策の設計は、NODIAの組織開発でご支援できます。',
+    },
+    M: {
+      items: [
+        { title: '面談の実態把握', purpose: '管理職による面談の「質」のばらつきを見えるようにします。実施回数は揃っていても、中身が伴っているとは限りません。', how: '直近の面談で決めた行動が、次の面談できちんと振り返られているかを、管理職と社員の双方に確認します。あわせて、うまく機能している管理職のやり方も把握し、横展開のヒントにします。', pitfall: '面談の実施回数や実施率だけを追い、対話の中身や社員の納得感を見落としてしまうこと。' },
+        { title: '共通ガイドの提供', purpose: '誰が面談しても一定の質が保たれるよう、進め方の「型」を共有します。管理職個人の力量だけに依存しない状態を目指します。', how: '面談の目的・問いかけの例・記録の残し方をまとめたガイドを用意し、まず試行して現場の声を反映しながら改善します。必要に応じて短い研修も組み合わせます。', pitfall: 'ガイドを配っただけで運用が伴わず、使われないまま形骸化してしまうこと。' },
+      ],
+      nodia: '管理職の面談力強化は、NODIAの研修やAIキャリア面談（TALENVIA）でご支援できます。',
+    },
+    A: {
+      items: [
+        { title: '行動のきっかけづくり', purpose: '社員が「自分で選んで動く」経験を積める場を増やします。指示待ちではなく、本人が次の一歩を決めることが自律の起点になります。', how: '1on1やキャリアワークショップなどで、本人が次にとる行動を自分の言葉で決める機会を設けます。小さな一歩から始め、実行できたことを丁寧に承認します。', pitfall: '会社側が行動内容まで指示してしまい、結局「やらされ」になって自律につながらないこと。' },
+        { title: '行動事例の共有', purpose: '自ら動いた社員の事例を共有し、「自分にもできそう」という感覚を周囲に広げます。', how: '自分で選んで行動した事例を集め、何がその後押しになったのか（上長の関わり・制度・きっかけ）とセットで紹介します。華々しい成功談より、等身大の事例を重視します。', pitfall: '成果の大きい一部の事例だけを取り上げ、「特別な人の話」と受け取られて再現性が伝わらないこと。' },
+      ],
+      nodia: '社員本人の自律支援には、TALENVIA（AIキャリア面談・スキルアセスメント）が活用できます。',
+    },
+    D: {
+      items: [
+        { title: '把握したい項目の決定', purpose: '「何を見えるようにしたいか」を先に決め、測る対象を絞り込みます。目的のないデータ収集は続かず、活用もされません。', how: '面談の実施状況・社員の行動・キャリア希望などの候補から、まず意思決定に使う指標を数個に絞ります。完璧を求めず、いま見られるものから始めます。', pitfall: 'あれもこれも集めようとして負荷が高まり、集計すること自体が目的化して続かなくなること。' },
+        { title: '定点観測の仕組み化', purpose: '一度きりの集計で終わらせず、変化を継続的に追える状態をつくります。変化が見えると、施策を見直す判断ができるようになります。', how: '共有する範囲と頻度を決めて集計を試し、四半期などの定期的な確認として運用に乗せます。数値は施策の振り返りとセットで扱い、改善につなげます。', pitfall: '集計して満足してしまい、結果を施策の改善につなげる場がないまま放置されてしまうこと。' },
+      ],
+      nodia: '取り組みの可視化・効果検証の設計は、NODIAのデータ活用支援でご一緒できます。',
     },
   };
 
@@ -458,6 +550,7 @@
   window.COS_V2.CONFIG = CONFIG;
   window.COS_V2.computeScores = computeScores;
   window.COS_V2.getStage = getStage;
+  window.COS_V2.buildPrintArea = buildPrintArea; // 検証用（印刷ダイアログを出さずにレポートDOMを生成）
 
   /* ============================================================
      3. 計測（PII を送らない薄いラッパ）
@@ -523,35 +616,79 @@
   function renderLP() {
     analytics.once('lp_view', { screen: 'lp' });
     const c = CONFIG.copy;
-    // 結果見本（ケースA）を動的生成
+    // 結果見本（ケースA）を動的生成＝実スコアに基づくダッシュボード
     const sample = buildSampleCaseA();
+    const bars = CONFIG.domains.map((d) => {
+      const v = sample.scores[d.key];
+      return `
+        <div class="v2-dash__bar-row">
+          <span class="v2-dash__bar-name">${esc(d.label)}</span>
+          <span class="v2-dash__bar-track"><span class="v2-dash__bar-fill" style="width:${v}%"></span></span>
+          <span class="v2-dash__bar-val">${v}</span>
+        </div>`;
+    }).join('');
+
     setScreen(`
       <section class="v2-screen v2-lp">
-        <div class="v2-inner">
-          <img src="ogp.png" alt="${esc(c.serviceName)}｜${esc(c.audience)}" class="v2-lp__hero" width="1200" height="630">
-          <h2 class="v2-lp__title">${esc(c.heroTitle)}</h2>
-          <p class="v2-lp__lead">${esc(c.heroLead)}</p>
-          <button id="v2-start-lp" class="btn btn--primary btn--large btn--block">${esc(c.ctaMain)}</button>
-          <p class="v2-lp__note">${esc(c.ctaNote)}</p>
-
-          <div class="v2-sample">
-            <div class="v2-sample__badge">回答例</div>
-            <h3 class="v2-sample__title">結果イメージ（回答例）</h3>
-            <div class="v2-sample__type">${esc(sample.typeName)}</div>
-            <p class="v2-sample__reason">${esc(sample.reason)}</p>
-            <p class="v2-sample__first"><strong>最初の一手</strong>　${esc(sample.firstStep)}</p>
-            <div class="v2-sample__scores">
-              ${CONFIG.domains.map((d) => `
-                <div class="v2-sample__score-row">
-                  <span>${esc(d.label)}</span><span>${sample.scores[d.key]}点</span>
-                </div>`).join('')}
+        <section class="v2-hero">
+          <div class="v2-hero__inner">
+            <div class="v2-hero__main">
+              <span class="v2-hero__eyebrow">${esc(c.audience)}</span>
+              <h1 class="v2-hero__title">${esc(c.heroMainTitle)}</h1>
+              <p class="v2-hero__subtitle">${esc(c.heroSubtitle)}</p>
+              <p class="v2-hero__lead">${esc(c.heroDescription)}</p>
+              <div class="v2-hero__actions">
+                <button id="v2-start-lp" class="btn btn--primary btn--large v2-hero__cta">${esc(c.ctaMain)}</button>
+              </div>
+              <p class="v2-hero__meta">${esc(c.ctaNote)}</p>
             </div>
-            <p class="v2-sample__caption">※ これは回答例から生成した見本です。総合${sample.displayTotal}点／${esc(sample.stageName)}。</p>
+
+            <aside class="v2-hero__preview" aria-label="診断結果のサンプル">
+              <div class="v2-dash">
+                <div class="v2-dash__head">
+                  <span class="v2-dash__badge">サンプル</span>
+                  <span class="v2-dash__stage">Stage ${sample.stageLevel}｜${esc(sample.stageName)}</span>
+                </div>
+                <div class="v2-dash__top">
+                  <div class="v2-dash__score">
+                    <span class="v2-dash__score-label">総合スコア</span>
+                    <span><span class="v2-dash__score-num">${sample.displayTotal}</span><span class="v2-dash__score-unit">点</span></span>
+                  </div>
+                  <div class="v2-dash__radar">${buildRadarSVG(sample.scores)}</div>
+                </div>
+                <div class="v2-dash__bars">${bars}</div>
+                <p class="v2-dash__note">※ 回答例から生成した結果イメージです。</p>
+              </div>
+            </aside>
           </div>
-        </div>
+        </section>
       </section>
     `);
     document.getElementById('v2-start-lp').addEventListener('click', () => renderAttr());
+  }
+
+  /** 6観点スコア(0-100)からレーダーチャートのインラインSVGを生成（ヒーロー見本用） */
+  function buildRadarSVG(scoreMap) {
+    const cx = 100, cy = 100, maxR = 74, n = CONFIG.domains.length;
+    const ang = (i) => (-90 + (360 / n) * i) * Math.PI / 180;
+    const pt = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    const poly = (f) => CONFIG.domains.map((d, i) => pt(i, maxR * f).map((v) => v.toFixed(1)).join(',')).join(' ');
+    const axes = CONFIG.domains.map((d, i) => {
+      const [x, y] = pt(i, maxR);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#D0D8E0" stroke-width="1"/>`;
+    }).join('');
+    const dataPts = CONFIG.domains.map((d, i) => pt(i, maxR * ((scoreMap[d.key] || 0) / 100)));
+    const dataPoly = dataPts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+    const dots = dataPts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#2D8B92" stroke="#fff" stroke-width="1.5"/>`).join('');
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label="6つの観点のレーダーチャート（サンプル）">
+        <polygon points="${poly(1)}" fill="#F5F7FA" stroke="#D0D8E0" stroke-width="1.2"/>
+        <polygon points="${poly(0.66)}" fill="none" stroke="#E8EDF2" stroke-width="1"/>
+        <polygon points="${poly(0.33)}" fill="none" stroke="#E8EDF2" stroke-width="1"/>
+        ${axes}
+        <polygon points="${dataPoly}" fill="rgba(45,139,146,0.20)" stroke="#2D8B92" stroke-width="2.5" stroke-linejoin="round"/>
+        ${dots}
+      </svg>`;
   }
 
   /** ケースA（5,5,3,2,3,2）の結果を生成して見本に使う */
@@ -570,6 +707,7 @@
       scores: scoreMap,
       displayTotal: sc.displayTotal,
       stageName: sc.stage ? sc.stage.name : '',
+      stageLevel: sc.stage ? sc.stage.level : '',
     };
   }
 
@@ -580,42 +718,63 @@
     const opt = (list, v) => ['<option value="">選択してください</option>']
       .concat(list.map((x) => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(x)}</option>`))
       .join('');
+    const field = (id, label, hint, list, val, errMsg) => `
+      <div class="v2-field">
+        <label class="v2-label" for="${id}">${label} <span class="v2-req">必須</span></label>
+        <p class="v2-field__hint">${hint}</p>
+        <div class="v2-select-wrap">
+          <select id="${id}" class="v2-select">${opt(list, val)}</select>
+        </div>
+        <p class="v2-field__error" id="${id}-err" hidden>${errMsg}</p>
+      </div>`;
     setScreen(`
       <section class="v2-screen v2-attr">
         <div class="v2-inner v2-inner--narrow">
-          <h2 class="v2-h2">まず、組織の基本情報を選んでください</h2>
-          <p class="v2-note">自社の状況に当てはまるものをお選びください。全24問・約5分で回答できます。</p>
-          <form id="v2-attr-form" class="v2-form" novalidate>
-            <div class="v2-field">
-              <label class="v2-label" for="v2-industry">業界</label>
-              <select id="v2-industry" class="v2-select">${opt(CONFIG.industries, state.attr.industry)}</select>
-            </div>
-            <div class="v2-field">
-              <label class="v2-label" for="v2-size">従業員数</label>
-              <select id="v2-size" class="v2-select">${opt(CONFIG.sizes, state.attr.size)}</select>
-            </div>
-            <div class="v2-field">
-              <label class="v2-label" for="v2-jobrole">担当業務</label>
-              <select id="v2-jobrole" class="v2-select">${opt(CONFIG.jobRoles, state.attr.jobRole)}</select>
-            </div>
-            <button type="submit" id="v2-start-diag" class="btn btn--primary btn--large btn--block" disabled>診断をはじめる（全24問）</button>
-          </form>
-          <button id="v2-back-lp" class="btn btn--ghost btn--sm v2-attr__back">← トップに戻る</button>
+          <div class="v2-attr-card">
+            <p class="v2-attr__eyebrow">STEP 1 / 2 ・ 組織情報</p>
+            <h2 class="v2-h2">はじめに、組織の基本情報を選んでください</h2>
+            <p class="v2-note">診断結果を自社の文脈に合わせて表示するために使います。全24問・約5分で回答できます。</p>
+            <form id="v2-attr-form" class="v2-form" novalidate>
+              ${field('v2-industry', '業界', '主たる事業領域をお選びください。', CONFIG.industries, state.attr.industry, '業界を選択してください。')}
+              ${field('v2-size', '従業員数', '単体の従業員規模の目安で構いません。', CONFIG.sizes, state.attr.size, '従業員数を選択してください。')}
+              ${field('v2-jobrole', '担当業務', '回答者ご自身の役割に最も近いものをお選びください。', CONFIG.jobRoles, state.attr.jobRole, '担当業務を選択してください。')}
+              <button type="submit" id="v2-start-diag" class="btn btn--primary btn--large btn--block" disabled>診断をはじめる（全24問）</button>
+            </form>
+            <button id="v2-back-lp" class="btn btn--ghost btn--sm v2-attr__back">← トップに戻る</button>
+          </div>
         </div>
       </section>
     `);
     const form = document.getElementById('v2-attr-form');
     const btn = document.getElementById('v2-start-diag');
+    const fields = ['v2-industry', 'v2-size', 'v2-jobrole'];
     const check = () => {
-      const i = document.getElementById('v2-industry').value;
-      const s = document.getElementById('v2-size').value;
-      const j = document.getElementById('v2-jobrole').value;
-      btn.disabled = !(i && s && j);
+      btn.disabled = !fields.every((id) => document.getElementById(id).value);
     };
-    form.addEventListener('input', check);
+    fields.forEach((id) => {
+      const el = document.getElementById(id);
+      const err = document.getElementById(`${id}-err`);
+      el.addEventListener('change', () => {
+        const empty = !el.value;
+        err.hidden = !empty;
+        el.classList.toggle('is-error', empty);
+        check();
+      });
+    });
     check();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      // 未選択があれば近接エラーを表示（通常はボタンが無効のため到達しない）
+      let firstInvalid = null;
+      fields.forEach((id) => {
+        const el = document.getElementById(id);
+        const err = document.getElementById(`${id}-err`);
+        const empty = !el.value;
+        err.hidden = !empty;
+        el.classList.toggle('is-error', empty);
+        if (empty && !firstInvalid) firstInvalid = el;
+      });
+      if (firstInvalid) { firstInvalid.focus(); return; }
       state.attr.industry = document.getElementById('v2-industry').value;
       state.attr.size = document.getElementById('v2-size').value;
       state.attr.jobRole = document.getElementById('v2-jobrole').value;
@@ -639,6 +798,9 @@
     const total = state.order.length;
     const num = state.idx + 1;
     const current = state.answers[q.id];
+    const domainTotal = CONFIG.domains.length;
+    const domainStep = CONFIG.domains.findIndex((d) => d.key === q.domain) + 1;
+    const pad2 = (n) => String(n).padStart(2, '0');
     analytics.push('question_view', { question_id: q.id, index: num });
 
     // 回答目盛り（16personalities型）：左=当てはまる 〜 右=当てはまらない。
@@ -660,20 +822,21 @@
 
     setScreen(`
       <section class="v2-screen v2-question">
-        <div class="v2-inner v2-inner--question">
+        <div class="v2-inner v2-inner--question v2-q-anim">
+          <div class="v2-qp">
+            <div class="v2-qp__meta">
+              <span class="v2-qp__domain"><span class="v2-qp__step">${pad2(domainStep)} / ${pad2(domainTotal)}</span>${esc(domainLabel(q.domain))}</span>
+              <span class="v2-qp__count">${num} / ${total}問</span>
+            </div>
+            <div class="v2-progress"><div class="v2-progress__bar" style="width:${(num / total) * 100}%"></div></div>
+          </div>
+
           ${num === 1 ? `<p class="v2-q-intro">${esc(CONFIG.copy.questionIntro)}</p>` : ''}
-          <div class="v2-q-head">
-            <span class="v2-q-counter"><strong>${num}</strong> / ${total}問</span>
-            <span class="v2-q-domain">${esc(domainLabel(q.domain))}</span>
-          </div>
-          <div class="v2-progress"><div class="v2-progress__bar" style="width:${(num / total) * 100}%"></div></div>
 
-          <div class="v2-q-card">
-            <span class="v2-q-badge">設問</span>
-            <p class="v2-q-text">${esc(q.text)}</p>
-          </div>
+          <p class="v2-q-eyebrow">QUESTION ${pad2(num)}</p>
+          <h2 class="v2-q-text">${esc(q.text)}</h2>
+          <p class="v2-q-guide">自社の現在の状況に最も近いものをお選びください。</p>
 
-          <p class="v2-q-guide">自社にどの程度当てはまりますか？　下の目盛りから選んでください。</p>
           <div class="v2-scale16" role="radiogroup" aria-label="当てはまる度合いを選択">
             <span class="v2-scale16__end v2-scale16__end--agree">当てはまる</span>
             <div class="v2-scale16__dots">${dots}</div>
@@ -687,6 +850,7 @@
           <div class="v2-q-nav">
             <button type="button" id="v2-prev" class="btn btn--ghost btn--sm">${state.idx === 0 ? '← 組織情報の入力に戻る' : '← 前の設問'}</button>
           </div>
+          <p class="v2-q-foot">選択すると自動的に次の設問へ進みます。前の設問に戻ると回答は保持されます。</p>
         </div>
       </section>
     `);
@@ -822,8 +986,61 @@
   }
 
   /* ============================================================
-     9. 画面：簡易結果
+     9. 画面：結果（白基調のSaaSダッシュボード）
   ============================================================ */
+
+  /** 総合スコアのドーナツSVG（0-100） */
+  function buildDonut(score) {
+    const r = 52, circ = 2 * Math.PI * r;
+    const off = circ * (1 - Math.max(0, Math.min(100, score)) / 100);
+    return `
+      <svg viewBox="0 0 120 120" class="v2-donut" role="img" aria-label="総合スコア ${score}点">
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="#E3E9EF" stroke-width="10"/>
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="#2D8B92" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 60 60)"/>
+        <text x="60" y="61" text-anchor="middle" dominant-baseline="central" class="v2-donut__num">${score}</text>
+      </svg>`;
+  }
+
+  /** 結果用レーダー（ラベル＋スコア付き・保留領域に配慮） */
+  function buildResultRadarSVG(sc) {
+    const cx = 140, cy = 125, maxR = 78, n = CONFIG.domains.length;
+    const ang = (i) => (-90 + 360 / n * i) * Math.PI / 180;
+    const P = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    const ring = (f) => CONFIG.domains.map((d, i) => P(i, maxR * f).map((v) => v.toFixed(1)).join(',')).join(' ');
+    const axes = CONFIG.domains.map((d, i) => {
+      const [x, y] = P(i, maxR);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#D0D8E0" stroke-width="1"/>`;
+    }).join('');
+    const labels = CONFIG.domains.map((d, i) => {
+      const dm = sc.domains[d.key];
+      const [lx, ly] = P(i, maxR + 15);
+      const co = Math.cos(ang(i));
+      const anchor = Math.abs(co) < 0.3 ? 'middle' : (co > 0 ? 'start' : 'end');
+      const val = dm.valid ? `${dm.score}` : '保留';
+      return `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" class="v2-radar__lbl">${esc(d.label)}</text>
+              <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="${anchor}" class="v2-radar__val${dm.valid ? '' : ' is-reserved'}">${val}</text>`;
+    }).join('');
+    const dots = CONFIG.domains.map((d, i) => {
+      const dm = sc.domains[d.key];
+      if (!dm.valid) return '';
+      const [x, y] = P(i, maxR * (dm.score / 100));
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#2D8B92" stroke="#fff" stroke-width="1.5"/>`;
+    }).join('');
+    let shape = '';
+    if (sc.allValid) {
+      const poly = CONFIG.domains.map((d, i) => P(i, maxR * (sc.domains[d.key].score / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
+      shape = `<polygon points="${poly}" fill="rgba(45,139,146,0.18)" stroke="#2D8B92" stroke-width="2.5" stroke-linejoin="round"/>`;
+    }
+    return `
+      <svg viewBox="-48 0 376 250" class="v2-radar" role="img" aria-label="6つの観点のレーダーチャート">
+        <polygon points="${ring(1)}" fill="#F7F9FB" stroke="#D0D8E0" stroke-width="1.2"/>
+        <polygon points="${ring(0.66)}" fill="none" stroke="#E8EDF2" stroke-width="1"/>
+        <polygon points="${ring(0.33)}" fill="none" stroke="#E8EDF2" stroke-width="1"/>
+        ${axes}${shape}${dots}${labels}
+      </svg>`;
+  }
+
   function renderResult() {
     const sc = state.scores;
     analytics.once('result_view', { version: 'v2' });
@@ -831,26 +1048,34 @@
     // 冒頭ブロック（タイプ・根拠・最初の一手 / 保留時は保留表示）
     const headBlock = sc.hasReserved ? renderReservedHead(sc) : renderTypeHead(sc);
 
-    // 総合点・ステージ・回答割合
-    const totalBlock = sc.hasReserved
-      ? `<div class="v2-total v2-total--reserved">
-           <p>一部の観点が「判定保留」のため、総合点・ステージ・組織タイプは表示していません。</p>
-           <p class="v2-total__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
+    // 総合スコア・サマリーカード（ドーナツ）
+    const scoreSummaryBlock = sc.hasReserved
+      ? `<div class="v2-score-card v2-score-card--reserved">
+           <div class="v2-score-card__body">
+             <p class="v2-score-card__rtitle">総合スコアは判定保留です</p>
+             <p class="v2-note">一部の観点が「判定保留」のため、総合点・ステージ・組織タイプは表示していません。</p>
+             <p class="v2-score-card__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
+           </div>
          </div>`
-      : `<div class="v2-total">
-           <div class="v2-total__score"><span class="v2-total__num">${sc.displayTotal}</span><span class="v2-total__unit">点</span></div>
-           <div class="v2-total__stage">Stage ${sc.stage.level}｜${esc(sc.stage.name)}</div>
-           <p class="v2-total__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
+      : `<div class="v2-score-card">
+           <div class="v2-score-card__donut">${buildDonut(sc.displayTotal)}</div>
+           <div class="v2-score-card__body">
+             <p class="v2-score-card__label">総合スコア</p>
+             <p class="v2-score-card__score"><span class="v2-score-card__num">${sc.displayTotal}</span><span class="v2-score-card__max">/ 100</span></p>
+             <span class="v2-stage-badge">Stage ${sc.stage.level}｜${esc(sc.stage.name)}</span>
+             <p class="v2-score-card__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
+           </div>
          </div>`;
 
-    // 領域一覧
-    const scoreRows = CONFIG.domains.map((d) => {
+    // 領域別バー
+    const barRows = CONFIG.domains.map((d) => {
       const dm = sc.domains[d.key];
-      const val = dm.valid ? `${dm.score}点` : '判定保留';
-      const cls = dm.valid ? '' : ' v2-score-row--reserved';
-      return `<div class="v2-score-row${cls}">
-        <span class="v2-score-row__name">${esc(d.label)}</span>
-        <span class="v2-score-row__val">${val}</span>
+      const w = dm.valid ? dm.score : 0;
+      const val = dm.valid ? `${dm.score}` : '保留';
+      return `<div class="v2-bar-row">
+        <span class="v2-bar-row__name">${esc(d.label)}</span>
+        <span class="v2-bar-row__track"><span class="v2-bar-row__fill" style="width:${w}%"></span></span>
+        <span class="v2-bar-row__val${dm.valid ? '' : ' is-reserved'}">${val}</span>
       </div>`;
     }).join('');
 
@@ -861,13 +1086,39 @@
       .sort((a, b) => b.dm.score - a.dm.score)
       .slice(0, 2);
     const strengthsBlock = strengths.length
-      ? `<div class="v2-block">
-           <h3 class="v2-block__title">強みの観点</h3>
-           ${strengths.map((s) => `<div class="v2-strength"><span class="v2-strength__name">${esc(s.label)}</span><span class="v2-strength__score">${s.dm.score}点</span></div>`).join('')}
+      ? `<div class="v2-rcard">
+           <h2 class="v2-rcard__title">強みの観点</h2>
+           <div class="v2-strengths">
+             ${strengths.map((s) => `<div class="v2-strength"><span class="v2-strength__name">${esc(s.label)}</span><span class="v2-strength__score">${s.dm.score}<span>/100</span></span></div>`).join('')}
+           </div>
          </div>`
       : '';
 
-    // 改善の優先順位（最大差の右側／差なしは最低領域）＋ 30/60/90
+    // 優先的に取り組むべき観点（有効な低得点から最大2つ・番号カード）
+    const weak = CONFIG.domains
+      .map((d) => ({ key: d.key, label: d.label, dm: sc.domains[d.key] }))
+      .filter((x) => x.dm.valid)
+      .sort((a, b) => a.dm.score - b.dm.score)
+      .slice(0, 2);
+    const priorityBlock = weak.length
+      ? `<div class="v2-rcard">
+           <h2 class="v2-rcard__title">優先的に取り組むべき観点</h2>
+           <div class="v2-prio">
+             ${weak.map((x, i) => {
+               const a = ACTIONS[x.key];
+               return `<div class="v2-prio__item">
+                 <span class="v2-prio__num">${String(i + 1).padStart(2, '0')}</span>
+                 <div class="v2-prio__body">
+                   <p class="v2-prio__name">${esc(x.label)}<span class="v2-prio__score">${x.dm.score} / 100</span></p>
+                   ${a ? `<p class="v2-prio__act">${esc(a.firstStep)}</p>` : ''}
+                 </div>
+               </div>`;
+             }).join('')}
+           </div>
+         </div>`
+      : '';
+
+    // 改善フォーカスの30/60/90
     const act = getActionFor(sc);
     const improveBlock = act ? renderImprove(act, sc) : '';
 
@@ -877,17 +1128,25 @@
     setScreen(`
       <section class="v2-screen v2-result">
         <div class="v2-inner v2-inner--result">
-          ${headBlock}
-          ${totalBlock}
+          <div class="v2-rhead">
+            <p class="v2-rhead__eyebrow">ASSESSMENT REPORT</p>
+            <h1 class="v2-rhead__title">キャリアオーナーシップ診断結果</h1>
+          </div>
 
-          <div class="v2-block">
-            <h3 class="v2-block__title">6つの観点別スコア</h3>
+          ${scoreSummaryBlock}
+          ${headBlock}
+
+          <div class="v2-rcard">
+            <h2 class="v2-rcard__title">6つの観点別スコア</h2>
             <p class="v2-note v2-viewpoint-note">※「観点」とは、キャリアオーナーシップ推進を支える6つの要素です：${CONFIG.domains.map((d) => esc(d.label)).join('／')}。</p>
-            <div class="v2-chart-wrap"><canvas id="v2-radar" width="440" height="440" aria-label="6つの観点のレーダーチャート"></canvas></div>
-            <div class="v2-score-list">${scoreRows}</div>
+            <div class="v2-rchart">
+              <div class="v2-rchart__radar">${buildResultRadarSVG(sc)}</div>
+              <div class="v2-rchart__bars">${barRows}</div>
+            </div>
           </div>
 
           ${strengthsBlock}
+          ${priorityBlock}
           ${improveBlock}
           ${dkBlock}
 
@@ -915,9 +1174,6 @@
         </div>
       </section>
     `);
-
-    // レーダー描画
-    requestAnimationFrame(() => drawRadar(document.getElementById('v2-radar'), sc));
 
     // 参考データの折りたたみ・入力
     bindReferenceSection();
@@ -1218,50 +1474,138 @@
     window.print();
   }
 
-  function buildPrintArea(detailed) {
+  function buildPrintArea() {
     const sc = state.scores;
     const area = document.getElementById('print-area');
     if (!area) return;
-    const rows = CONFIG.domains.map((d) => {
-      const dm = sc.domains[d.key];
-      return `<tr><td>${esc(d.label)}</td><td>${dm.valid ? dm.score + '点' : '判定保留'}</td></tr>`;
-    }).join('');
-
     const act = getActionFor(sc);
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
+
+    /* ---- P1 表紙＋総合サマリー ---- */
     const summary = sc.hasReserved
-      ? '<p>一部の観点が判定保留のため、総合点・ステージ・組織タイプは未表示です。</p>'
-      : `<p>総合点：<strong>${sc.displayTotal}点</strong>／Stage ${sc.stage.level}｜${esc(sc.stage.name)}</p>
+      ? '<p>一部の観点が判定保留のため、総合点・ステージ・組織タイプは表示していません。回答できた観点の内容をご確認ください。</p>'
+      : `<p class="print-total">総合スコア <strong>${sc.displayTotal}</strong> / 100　｜　Stage ${sc.stage.level}（${esc(sc.stage.name)}）</p>
          <p>組織タイプ：<strong>${esc(sc.type.name)}</strong></p>
          <p>${esc(sc.type.reason)}</p>`;
-
-    // 1ページ目：社内共有用の要約（氏名・メールは入れない）
     let html = `
       <div class="print-page">
-        <h1>キャリアオーナーシップ推進度診断　結果サマリー（回答者の見立て）</h1>
-        <p class="print-meta">業界：${esc(state.attr.industry)}／規模：${esc(state.attr.size)}／担当：${esc(state.attr.jobRole)}</p>
+        <p class="print-eyebrow">ASSESSMENT REPORT</p>
+        <h1>キャリアオーナーシップ診断　結果レポート</h1>
+        <p class="print-meta">診断日：${dateStr}　／　業界：${esc(state.attr.industry)}　／　規模：${esc(state.attr.size)}　／　担当：${esc(state.attr.jobRole)}</p>
         ${summary}
         <p>回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
-        <table class="print-table"><thead><tr><th>観点</th><th>点数</th></tr></thead><tbody>${rows}</tbody></table>
-        ${act ? `<p><strong>最初の一手：</strong>${esc(act.firstStep)}</p>` : ''}
+        <div class="print-radar">${buildResultRadarSVG(sc)}</div>
         <p class="print-note">${esc(CONFIG.copy.resultDisclaimer)}　${esc(CONFIG.copy.provisionalNote)}</p>
       </div>`;
 
-    // 2ページ目以降：詳細版（領域差・未把握項目・30/60/90）
-    if (detailed) {
-      const gaps = sc.gaps.slice(0, CONFIG.gapMaxShown).map((g) =>
-        `<li>${esc(domainLabel(g.a))}（${sc.domains[g.a].score}点）と${esc(domainLabel(g.b))}（${sc.domains[g.b].score}点）に${g.diff}ポイントの差</li>`).join('');
-      const dk = CONFIG.questions.filter((q) => state.answers[q.id] === CONFIG.dontKnowValue)
-        .map((q) => `<li>${esc(domainLabel(q.domain))}：${esc(q.text)}</li>`).join('');
-      html += `
-        <div class="print-page">
-          <h2>詳細：観点ごとの差と次の一手</h2>
-          ${gaps ? `<h3>観点ごとの差（20ポイント以上）</h3><ul>${gaps}</ul>` : '<p>6つの観点の間に大きな差はありません。</p>'}
-          ${act ? `<h3>改善の進め方</h3>
-            <table class="print-table"><thead><tr><th>30日以内</th><th>60日以内</th><th>90日：確認指標</th></tr></thead>
-            <tbody><tr><td>${esc(act.d30)}</td><td>${esc(act.d60)}</td><td>${esc(act.d90)}</td></tr></tbody></table>` : ''}
-          ${dk ? `<h3>把握していない項目</h3><ul>${dk}</ul>` : ''}
+    /* ---- P2 観点別スコアの詳細 ---- */
+    const domainRows = CONFIG.domains.map((d) => {
+      const dm = sc.domains[d.key];
+      if (!dm.valid) {
+        return `<div class="print-dd">
+          <div class="print-dd__head"><span class="print-dd__name">${esc(d.label)}</span><span class="print-dd__score print-dd__score--rsv">判定保留</span></div>
+          <p class="print-dd__desc">数値回答が3問未満のため判定を保留しています。「把握していない」項目の確認から始めるとよいでしょう。</p>
         </div>`;
-    }
+      }
+      return `<div class="print-dd">
+        <div class="print-dd__head"><span class="print-dd__name">${esc(d.label)}</span><span class="print-dd__score">${dm.score} / 100</span></div>
+        <div class="print-bar"><span class="print-bar__fill" style="width:${dm.score}%"></span></div>
+        <p class="print-dd__desc">${esc(DOMAIN_NARRATIVE[d.key][scoreBand(dm.score)])}</p>
+      </div>`;
+    }).join('');
+    html += `
+      <div class="print-page">
+        <h2>観点別スコアの詳細</h2>
+        <p class="print-lead">6つの観点それぞれの現在地です。スコア帯に応じた一般的な見立てを添えています。</p>
+        ${domainRows}
+      </div>`;
+
+    /* ---- P3 設問別の回答一覧 ---- */
+    const scaleByVal = {};
+    CONFIG.scaleOptions.forEach((o) => { scaleByVal[o.value] = o.label; });
+    const visualValues = [6, 5, 4, 3, 2, 1]; // 左＝当てはまる 〜 右＝当てはまらない
+    const qByDomain = CONFIG.domains.map((d) => {
+      const qs = CONFIG.questions.filter((q) => q.domain === d.key);
+      const rows = qs.map((q) => {
+        const a = state.answers[q.id];
+        let dots; let ansLabel;
+        if (a === CONFIG.dontKnowValue) {
+          dots = visualValues.map(() => '<span class="pdot"></span>').join('');
+          ansLabel = '把握していない';
+        } else {
+          dots = visualValues.map((v) => `<span class="pdot${v === a ? ' pdot--on' : ''}"></span>`).join('');
+          ansLabel = scaleByVal[a] || '―';
+        }
+        return `<tr>
+          <td class="pq">${esc(q.text)}</td>
+          <td class="pscale"><span class="pscale__end">当てはまる</span>${dots}<span class="pscale__end">当てはまらない</span></td>
+          <td class="pans">${esc(ansLabel)}</td>
+        </tr>`;
+      }).join('');
+      const dm = sc.domains[d.key];
+      const sub = dm.valid ? `${dm.score} / 100` : '判定保留';
+      return `<h3 class="print-qh">${esc(d.label)}　<span class="print-qh__sub">観点スコア：${sub}</span></h3>
+        <table class="print-qtable"><tbody>${rows}</tbody></table>`;
+    }).join('');
+    html += `
+      <div class="print-page">
+        <h2>設問別の回答一覧</h2>
+        <p class="print-lead">各設問へのご回答です（左＝当てはまる 〜 右＝当てはまらない）。社内での認識合わせや、把握が難しかった項目の確認にお使いください。</p>
+        ${qByDomain}
+      </div>`;
+
+    /* ---- P4 課題への取り組み施策例（一般論） ---- */
+    const weak = CONFIG.domains.map((d) => ({ key: d.key, label: d.label, dm: sc.domains[d.key] }))
+      .filter((x) => x.dm.valid).sort((a, b) => a.dm.score - b.dm.score).slice(0, 2);
+    const playHtml = weak.length ? weak.map((x) => {
+      const pb = PLAYBOOK[x.key];
+      const items = pb.items.map((it) => `
+        <div class="print-play">
+          <p class="print-play__title">${esc(it.title)}</p>
+          <p class="print-play__line"><strong>目的：</strong>${esc(it.purpose)}</p>
+          <p class="print-play__line"><strong>進め方の例：</strong>${esc(it.how)}</p>
+          <p class="print-play__line"><strong>つまずきやすい点：</strong>${esc(it.pitfall)}</p>
+        </div>`).join('');
+      return `<div class="print-playgroup">
+        <h3>${esc(x.label)}（${x.dm.score} / 100）</h3>
+        ${items}
+        <p class="print-nodia">${esc(pb.nodia)}</p>
+      </div>`;
+    }).join('') : '<p>判定できた観点が少ないため、施策例の提示は控えています。まずは「把握していない」項目の整理から始めることをおすすめします。</p>';
+    html += `
+      <div class="print-page">
+        <h2>課題への取り組み施策例</h2>
+        <p class="print-lead">スコアの低い観点について、一般的な取り組み例をまとめました。いずれも一般的なベストプラクティスであり、自社の状況に合わせた調整が前提です。</p>
+        ${playHtml}
+      </div>`;
+
+    /* ---- P5 次のアクション＆相談 ---- */
+    const dk = CONFIG.questions.filter((q) => state.answers[q.id] === CONFIG.dontKnowValue)
+      .map((q) => `<li>${esc(domainLabel(q.domain))}：${esc(q.text)}</li>`).join('');
+    const checklist = [
+      '経営と人事で「なぜキャリア自律を支援するのか」が共有されているか',
+      '社員が使える制度・機会が棚卸しされ、実際に使われているかを確認できているか',
+      '面談で決めた行動が、次回の面談で振り返られているか',
+      '社員が自ら選んで行動する場が用意されているか',
+      '取り組みの状況をデータで確認できているか',
+    ].map((t) => `<li>${esc(t)}</li>`).join('');
+    const focusLabel = (act && CONFIG.domains.find((d) => d.key === act.key)) ? domainLabel(act.key) : '';
+    html += `
+      <div class="print-page">
+        <h2>次のアクション</h2>
+        ${act ? `<h3>最初の一手</h3><p>${esc(act.firstStep)}</p>
+          <h3>30・60・90日の進め方${focusLabel ? `（フォーカス：${esc(focusLabel)}）` : ''}</h3>
+          <table class="print-table"><thead><tr><th>30日以内</th><th>60日以内</th><th>90日：確認指標</th></tr></thead>
+          <tbody><tr><td>${esc(act.d30)}</td><td>${esc(act.d60)}</td><td>${esc(act.d90)}</td></tr></tbody></table>` : ''}
+        <h3>社内で確認したいチェックリスト</h3>
+        <ul class="print-check">${checklist}</ul>
+        ${dk ? `<h3>把握していない項目（データ整備の優先候補）</h3><ul>${dk}</ul>` : ''}
+        <h3>ご相談</h3>
+        <p>自社の状況に合わせた進め方は、NODIAにご相談いただけます。（${esc(CONFIG.consultUrl)}）</p>
+        <p class="print-note">${esc(CONFIG.copy.resultDisclaimer)}　${esc(CONFIG.copy.provisionalNote)}　施策例は一般的な取り組み例であり、効果を保証するものではありません。</p>
+      </div>`;
+
     area.innerHTML = html;
     area.hidden = false;
   }
