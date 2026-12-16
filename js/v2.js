@@ -209,7 +209,7 @@
       audience: '人事・HRBP向け｜無料',
       serviceName: 'キャリアオーナーシップ推進度診断',
       // ファーストビュー（HTML/CSSで構築）
-      heroMainTitle: 'キャリアオーナーシップ診断',
+      heroMainTitle: 'キャリアオーナーシップ推進度診断',
       heroSubtitle: '自社のキャリア自律支援の現在地を可視化する。',
       heroDescription: '経営方針・制度・職場の支援・社員の行動など6つの観点から、自社の強みと課題を明らかにし、次に取り組むべきアクションを導き出します。',
       // 旧コピー（互換のため保持）
@@ -634,7 +634,7 @@
           <div class="v2-hero__inner">
             <div class="v2-hero__main">
               <span class="v2-hero__eyebrow">${esc(c.audience)}</span>
-              <h1 class="v2-hero__title">${esc(c.heroMainTitle)}</h1>
+              <h1 class="v2-hero__title">${esc(c.heroMainTitle).replace('推進度診断', '<wbr>推進度診断')}</h1>
               <p class="v2-hero__subtitle">${esc(c.heroSubtitle)}</p>
               <p class="v2-hero__lead">${esc(c.heroDescription)}</p>
               <div class="v2-hero__actions">
@@ -1130,7 +1130,7 @@
         <div class="v2-inner v2-inner--result">
           <div class="v2-rhead">
             <p class="v2-rhead__eyebrow">ASSESSMENT REPORT</p>
-            <h1 class="v2-rhead__title">キャリアオーナーシップ診断結果</h1>
+            <h1 class="v2-rhead__title">キャリアオーナーシップ推進度診断　結果</h1>
           </div>
 
           ${scoreSummaryBlock}
@@ -1491,7 +1491,7 @@
     let html = `
       <div class="print-page">
         <p class="print-eyebrow">ASSESSMENT REPORT</p>
-        <h1>キャリアオーナーシップ診断　結果レポート</h1>
+        <h1>キャリアオーナーシップ推進度診断　結果レポート</h1>
         <p class="print-meta">診断日：${dateStr}　／　業界：${esc(state.attr.industry)}　／　規模：${esc(state.attr.size)}　／　担当：${esc(state.attr.jobRole)}</p>
         ${summary}
         <p>回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
