@@ -418,17 +418,24 @@
       });
       const numericCount = numericScores.length;
       const valid = numericCount >= CONFIG.scoring.minNumericForValid;
-      const avg = numericCount > 0
+      const hasData = numericCount > 0;
+      const avg = hasData
         ? numericScores.reduce((a, b) => a + b, 0) / numericCount
         : null;
       // 領域点は整数表示（差分・タイプ判定も整数で行う）
       const score = valid ? Math.round(avg) : null;
-      result.domains[d.key] = { valid, score, numericCount, dkCount };
+      // 表示用スコア：3問未満でも答えた分で算出（参考値）。回答ゼロは0点扱い。
+      const displayScore = hasData ? Math.round(avg) : 0;
+      // 参考値フラグ（数値回答が3問未満）
+      const isReference = !valid;
+      result.domains[d.key] = { valid, score, displayScore, isReference, hasData, numericCount, dkCount };
       result.numericTotal += numericCount;
       if (!valid) result.hasReserved = true;
     });
 
     result.allValid = CONFIG.domains.every((d) => result.domains[d.key].valid);
+    // 総合点に参考値（3問未満の観点）を含むか
+    result.isReferenceTotal = result.hasReserved;
 
     // 24問すべてに回答（数値 or 把握していない）があるか＝完了可能か
     result.answeredAll = CONFIG.questions.every((q) => {
@@ -436,13 +443,11 @@
       return isNumericAnswer(v) || isDontKnow(v);
     });
 
-    // 総合点・ステージ（全領域有効時のみ）
-    if (result.allValid) {
-      const sum = CONFIG.domains.reduce((s, d) => s + result.domains[d.key].score, 0);
-      result.totalScore = sum / CONFIG.domains.length; // 未丸め
-      result.displayTotal = Math.round(result.totalScore);
-      result.stage = getStage(result.displayTotal);
-    }
+    // 総合点・ステージ（常に算出。参考値・0点を含めて必ず結果を出す）
+    const sum = CONFIG.domains.reduce((s, d) => s + result.domains[d.key].displayScore, 0);
+    result.totalScore = sum / CONFIG.domains.length; // 未丸め
+    result.displayTotal = Math.round(result.totalScore);
+    result.stage = getStage(result.displayTotal);
 
     // 領域差（有効な組のみ・整数領域点で算出）
     result.gaps = computeGaps(result.domains);
@@ -536,13 +541,20 @@
 
   /** タイプから改善フォーカス用のアクション行を返す */
   function getActionFor(scores) {
-    if (scores.hasReserved || !scores.type) return null;
-    const t = scores.type;
-    if (t.key === 'settled') return { key: 'settled', ...ACTIONS.settled };
-    if (t.key === 'interview') return { key: 'interview', ...ACTIONS.interview };
-    // それ以外はフォーカス領域（最大差の右側／差なしは最低領域）
-    const key = t.focusKey;
-    return ACTIONS[key] ? { key, ...ACTIONS[key] } : null;
+    if (scores.type) {
+      const t = scores.type;
+      if (t.key === 'settled') return { key: 'settled', ...ACTIONS.settled };
+      if (t.key === 'interview') return { key: 'interview', ...ACTIONS.interview };
+      // それ以外はフォーカス領域（最大差の右側／差なしは最低領域）
+      const key = t.focusKey;
+      return ACTIONS[key] ? { key, ...ACTIONS[key] } : null;
+    }
+    // 参考値ケース（判定保留あり）：データのある最低スコアの観点をフォーカスにする
+    const cand = CONFIG.domains
+      .map((d) => ({ key: d.key, dm: scores.domains[d.key] }))
+      .filter((x) => x.dm && x.dm.hasData)
+      .sort((a, b) => a.dm.displayScore - b.dm.displayScore)[0];
+    return (cand && ACTIONS[cand.key]) ? { key: cand.key, ...ACTIONS[cand.key] } : null;
   }
 
   // 公開（テスト用）
@@ -608,6 +620,35 @@
 
   function domainLabel(key) {
     return CONFIG.domains.find((d) => d.key === key).label;
+  }
+
+  /** 共通ステッパー（①組織情報 → ②設問 → ③結果） */
+  function renderSteps(active) {
+    const steps = [[1, '組織情報'], [2, '設問'], [3, '結果']];
+    return `<ol class="v2-steps" aria-label="進捗">${steps.map(([n, label]) => {
+      const cls = n < active ? 'is-done' : (n === active ? 'is-active' : '');
+      return `<li class="v2-steps__item ${cls}"><span class="v2-steps__n">${n}</span><span class="v2-steps__label">${esc(label)}</span></li>`;
+    }).join('')}</ol>`;
+  }
+
+  /* --- 回答の一時保存（sessionStorage・リロード復元用） --- */
+  const PERSIST_KEY = 'cos_v2_progress';
+  function saveProgress(phase) {
+    try {
+      sessionStorage.setItem(PERSIST_KEY, JSON.stringify({
+        v: 1, phase,
+        attr: state.attr,
+        answers: state.answers,
+        idx: state.idx,
+      }));
+    } catch (e) { /* 保存不可環境は無視 */ }
+  }
+  function loadProgress() {
+    try { return JSON.parse(sessionStorage.getItem(PERSIST_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+  function clearProgress() {
+    try { sessionStorage.removeItem(PERSIST_KEY); } catch (e) { /* no-op */ }
   }
 
   /* ============================================================
@@ -731,7 +772,7 @@
       <section class="v2-screen v2-attr">
         <div class="v2-inner v2-inner--narrow">
           <div class="v2-attr-card">
-            <p class="v2-attr__eyebrow">STEP 1 / 2 ・ 組織情報</p>
+            ${renderSteps(1)}
             <h2 class="v2-h2">はじめに、組織の基本情報を選んでください</h2>
             <p class="v2-note">診断結果を自社の文脈に合わせて表示するために使います。全24問・約5分で回答できます。</p>
             <form id="v2-attr-form" class="v2-form" novalidate>
@@ -758,6 +799,11 @@
         const empty = !el.value;
         err.hidden = !empty;
         el.classList.toggle('is-error', empty);
+        // 入力途中の値を一時保存（リロード復元用）
+        state.attr.industry = document.getElementById('v2-industry').value;
+        state.attr.size = document.getElementById('v2-size').value;
+        state.attr.jobRole = document.getElementById('v2-jobrole').value;
+        saveProgress('attr');
         check();
       });
     });
@@ -790,6 +836,7 @@
     state.order = CONFIG.questions.slice();
     state.idx = 0;
     analytics.once('diagnosis_start', { screen: 'question', version: 'v2' });
+    saveProgress('question');
     renderQuestion();
   }
 
@@ -802,31 +849,30 @@
     const domainStep = CONFIG.domains.findIndex((d) => d.key === q.domain) + 1;
     const pad2 = (n) => String(n).padStart(2, '0');
     analytics.push('question_view', { question_id: q.id, index: num });
+    saveProgress('question'); // 現在位置を一時保存（リロード復元用）
 
-    // 回答目盛り（16personalities型）：左=当てはまる 〜 右=当てはまらない。
-    // 端ほど大きく、左3つ＝肯定色、右3つ＝否定色。選択時は塗りつぶし。
-    const visualValues = [6, 5, 4, 3, 2, 1]; // 左→右の並び
-    const sizeByPos = ['xl', 'l', 'm', 'm', 'l', 'xl'];
-    const dots = visualValues.map((v, i) => {
+    // 回答目盛り：同サイズの番号ボックス（1〜6）。左＝当てはまらない 〜 右＝当てはまる。
+    const scaleValues = [1, 2, 3, 4, 5, 6]; // 左→右（昇順）
+    const dots = scaleValues.map((v) => {
       const o = CONFIG.scaleOptions.find((x) => x.value === v);
-      const side = i < 3 ? 'agree' : 'dis';
       const sel = current === v;
       return `
         <button type="button"
-          class="v2-dot v2-dot--${side} v2-dot--${sizeByPos[i]}${sel ? ' is-selected' : ''}"
+          class="v2-opt${sel ? ' is-selected' : ''}"
           data-value="${v}" role="radio" aria-checked="${sel}"
           aria-label="${esc(o.label)}" title="${esc(o.label)}">
-          <span class="v2-dot__mark" aria-hidden="true"></span>
+          <span class="v2-opt__num">${v}</span>
         </button>`;
     }).join('');
 
     setScreen(`
       <section class="v2-screen v2-question">
         <div class="v2-inner v2-inner--question v2-q-anim">
+          ${renderSteps(2)}
           <div class="v2-qp">
             <div class="v2-qp__meta">
-              <span class="v2-qp__domain"><span class="v2-qp__step">${pad2(domainStep)} / ${pad2(domainTotal)}</span>${esc(domainLabel(q.domain))}</span>
-              <span class="v2-qp__count">${num} / ${total}問</span>
+              <span class="v2-qp__count">設問 ${num} / ${total}</span>
+              <span class="v2-qp__domain">観点：${esc(domainLabel(q.domain))}</span>
             </div>
             <div class="v2-progress"><div class="v2-progress__bar" style="width:${(num / total) * 100}%"></div></div>
           </div>
@@ -837,10 +883,12 @@
           <h2 class="v2-q-text">${esc(q.text)}</h2>
           <p class="v2-q-guide">自社の現在の状況に最も近いものをお選びください。</p>
 
-          <div class="v2-scale16" role="radiogroup" aria-label="当てはまる度合いを選択">
-            <span class="v2-scale16__end v2-scale16__end--agree">当てはまる</span>
-            <div class="v2-scale16__dots">${dots}</div>
-            <span class="v2-scale16__end v2-scale16__end--dis">当てはまらない</span>
+          <div class="v2-scale" role="radiogroup" aria-label="当てはまる度合いを選択">
+            <div class="v2-scale__opts">${dots}</div>
+            <div class="v2-scale__ends">
+              <span class="v2-scale__end">当てはまらない</span>
+              <span class="v2-scale__end">当てはまる</span>
+            </div>
           </div>
           <button type="button" class="v2-dk-btn${current === CONFIG.dontKnowValue ? ' is-selected' : ''}"
             data-value="dk" aria-pressed="${current === CONFIG.dontKnowValue}">
@@ -861,7 +909,13 @@
       if (locked) return;
       locked = true;
       state.answers[q.id] = val;
-      // 選択表示を更新してから自動遷移
+      saveProgress('question'); // 回答を一時保存
+      // 選択の視覚フィードバック（塗りつぶし＋ポップ）を見せてから自動遷移
+      root().querySelectorAll('.v2-opt, .v2-dk-btn').forEach((b) => b.classList.remove('is-selected'));
+      const picked = (val === CONFIG.dontKnowValue)
+        ? root().querySelector('.v2-dk-btn')
+        : root().querySelector(`.v2-opt[data-value="${val}"]`);
+      if (picked) { picked.classList.add('is-selected', 'is-justpicked'); }
       setTimeout(() => {
         if (state.idx < total - 1) {
           state.idx += 1;
@@ -869,10 +923,10 @@
         } else {
           finish();
         }
-      }, 180);
+      }, 300);
     };
 
-    root().querySelectorAll('.v2-dot').forEach((b) => {
+    root().querySelectorAll('.v2-opt').forEach((b) => {
       b.addEventListener('click', () => choose(Number(b.dataset.value)));
     });
     root().querySelector('.v2-dk-btn').addEventListener('click', () => choose(CONFIG.dontKnowValue));
@@ -898,8 +952,8 @@
         // 設問画面以外では無効化（簡易チェック）
       }
       const n = Number(e.key);
-      // 数字キーは目盛りの左→右に対応（1=左端＝最も当てはまる）
-      if (n >= 1 && n <= 6) { e.preventDefault(); choose(visualValues[n - 1]); }
+      // 数字キーはボックスの番号に対応（1=左端＝当てはまらない 〜 6=右端＝当てはまる）
+      if (n >= 1 && n <= 6) { e.preventDefault(); choose(n); }
       if (e.key === '0') { e.preventDefault(); choose(CONFIG.dontKnowValue); }
     };
     document.addEventListener('keydown', handler);
@@ -920,69 +974,8 @@
       return;
     }
     analytics.once('diagnosis_complete', { version: 'v2' });
-    // 結果表示の前に連絡先入力（必須）を挟む
-    renderContactGate();
-  }
-
-  /* ============================================================
-     8-2. 画面：連絡先入力（結果表示の前に必須）
-  ============================================================ */
-  function renderContactGate() {
-    analytics.once('contact_gate_view', { version: 'v2' });
-    const c = state.contact;
-    setScreen(`
-      <section class="v2-screen v2-contact">
-        <div class="v2-inner v2-inner--narrow">
-          <h2 class="v2-h2">診断結果を表示します</h2>
-          <p class="v2-note">結果の表示とレポートのご案内のため、以下をご入力ください（すべて必須）。</p>
-          <form id="v2-contact-form" class="v2-form" novalidate>
-            <div class="v2-field">
-              <label class="v2-label" for="v2-c-company">会社名</label>
-              <input id="v2-c-company" class="v2-input" type="text" maxlength="100" autocomplete="organization" value="${esc(c.company)}" required>
-            </div>
-            <div class="v2-field">
-              <label class="v2-label" for="v2-c-name">氏名</label>
-              <input id="v2-c-name" class="v2-input" type="text" maxlength="50" autocomplete="name" value="${esc(c.name)}" required>
-            </div>
-            <div class="v2-field">
-              <label class="v2-label" for="v2-c-email">メールアドレス</label>
-              <input id="v2-c-email" class="v2-input" type="email" maxlength="100" autocomplete="email" value="${esc(c.email)}" required>
-              <p class="v2-field__error" id="v2-c-email-err" hidden>メールアドレスの形式をご確認ください。</p>
-            </div>
-            <p class="v2-note v2-contact__privacy">ご入力いただいた情報は、診断結果のご案内とサービスのご連絡に利用します。詳しくは<a href="${esc(CONFIG.privacyUrl)}" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p>
-            <button type="submit" id="v2-c-submit" class="btn btn--primary btn--large btn--block" disabled>診断結果を見る</button>
-          </form>
-        </div>
-      </section>
-    `);
-
-    const form = document.getElementById('v2-contact-form');
-    const btn = document.getElementById('v2-c-submit');
-    const companyEl = document.getElementById('v2-c-company');
-    const nameEl = document.getElementById('v2-c-name');
-    const emailEl = document.getElementById('v2-c-email');
-    const emailErr = document.getElementById('v2-c-email-err');
-    const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
-    const check = () => {
-      const ok = companyEl.value.trim() && nameEl.value.trim() && emailOk(emailEl.value);
-      btn.disabled = !ok;
-    };
-    form.addEventListener('input', check);
-    emailEl.addEventListener('blur', () => {
-      emailErr.hidden = !(emailEl.value.trim() && !emailOk(emailEl.value));
-    });
-    check();
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!emailOk(emailEl.value)) { emailErr.hidden = false; return; }
-      state.contact.company = companyEl.value.trim();
-      state.contact.name = nameEl.value.trim();
-      state.contact.email = emailEl.value.trim();
-      analytics.once('contact_submit', { version: 'v2' }); // ← PIIは送らない（送信有無のみ）
-      // v2回答の送信（既定はモック＝送信しない）
-      maybeSubmit(state.scores);
-      renderResult();
-    });
+    // 結果を背景に生成し、その上に連絡先ゲート（モーダル）を重ねる
+    renderResult(true);
   }
 
   /* ============================================================
@@ -1017,21 +1010,24 @@
       const [lx, ly] = P(i, maxR + 15);
       const co = Math.cos(ang(i));
       const anchor = Math.abs(co) < 0.3 ? 'middle' : (co > 0 ? 'start' : 'end');
-      const val = dm.valid ? `${dm.score}` : '保留';
+      // 参考値（3問未満）は末尾に * を付す
+      const val = dm.valid ? `${dm.displayScore}` : `${dm.displayScore}*`;
       return `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" class="v2-radar__lbl">${esc(d.label)}</text>
               <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="${anchor}" class="v2-radar__val${dm.valid ? '' : ' is-reserved'}">${val}</text>`;
     }).join('');
     const dots = CONFIG.domains.map((d, i) => {
       const dm = sc.domains[d.key];
-      if (!dm.valid) return '';
-      const [x, y] = P(i, maxR * (dm.score / 100));
-      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#2D8B92" stroke="#fff" stroke-width="1.5"/>`;
+      const [x, y] = P(i, maxR * (dm.displayScore / 100));
+      // 参考値は白抜きの点で区別
+      return dm.valid
+        ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#2D8B92" stroke="#fff" stroke-width="1.5"/>`
+        : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#fff" stroke="#2D8B92" stroke-width="1.5"/>`;
     }).join('');
-    let shape = '';
-    if (sc.allValid) {
-      const poly = CONFIG.domains.map((d, i) => P(i, maxR * (sc.domains[d.key].score / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
-      shape = `<polygon points="${poly}" fill="rgba(45,139,146,0.18)" stroke="#2D8B92" stroke-width="2.5" stroke-linejoin="round"/>`;
-    }
+    // ポリゴンは常に描画（参考値を含む場合は破線で区別）
+    const poly = CONFIG.domains.map((d, i) => P(i, maxR * (sc.domains[d.key].displayScore / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
+    const shape = sc.allValid
+      ? `<polygon points="${poly}" fill="rgba(45,139,146,0.18)" stroke="#2D8B92" stroke-width="2.5" stroke-linejoin="round"/>`
+      : `<polygon points="${poly}" fill="rgba(45,139,146,0.10)" stroke="#2D8B92" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round"/>`;
     return `
       <svg viewBox="-48 0 376 250" class="v2-radar" role="img" aria-label="6つの観点のレーダーチャート">
         <polygon points="${ring(1)}" fill="#F7F9FB" stroke="#D0D8E0" stroke-width="1.2"/>
@@ -1041,41 +1037,40 @@
       </svg>`;
   }
 
-  function renderResult() {
+  function renderResult(gated) {
     const sc = state.scores;
     analytics.once('result_view', { version: 'v2' });
 
-    // 冒頭ブロック（タイプ・根拠・最初の一手 / 保留時は保留表示）
-    const headBlock = sc.hasReserved ? renderReservedHead(sc) : renderTypeHead(sc);
+    // 冒頭ブロック（タイプが確定していればタイプ表示 / 参考値を含む場合は参考値ヘッド）
+    const headBlock = sc.type ? renderTypeHead(sc) : renderReferenceHead(sc);
 
-    // 総合スコア・サマリーカード（ドーナツ）
-    const scoreSummaryBlock = sc.hasReserved
-      ? `<div class="v2-score-card v2-score-card--reserved">
-           <div class="v2-score-card__body">
-             <p class="v2-score-card__rtitle">総合スコアは判定保留です</p>
-             <p class="v2-note">一部の観点が「判定保留」のため、総合点・ステージ・組織タイプは表示していません。</p>
-             <p class="v2-score-card__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
-           </div>
-         </div>`
-      : `<div class="v2-score-card">
-           <div class="v2-score-card__donut">${buildDonut(sc.displayTotal)}</div>
-           <div class="v2-score-card__body">
-             <p class="v2-score-card__label">総合スコア</p>
-             <p class="v2-score-card__score"><span class="v2-score-card__num">${sc.displayTotal}</span><span class="v2-score-card__max">/ 100</span></p>
-             <span class="v2-stage-badge">Stage ${sc.stage.level}｜${esc(sc.stage.name)}</span>
-             <p class="v2-score-card__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
-           </div>
-         </div>`;
+    // 総合スコア・サマリーカード（ドーナツ）※常に表示
+    const refTotalNote = sc.isReferenceTotal
+      ? `<p class="v2-score-card__ref">※ 回答が3問未満の観点は参考値（* 印）として算出に含めています。</p>`
+      : '';
+    const scoreSummaryBlock =
+      `<div class="v2-score-card">
+         <div class="v2-score-card__donut">${buildDonut(sc.displayTotal)}</div>
+         <div class="v2-score-card__body">
+           <p class="v2-score-card__label">総合スコア${sc.isReferenceTotal ? '（参考値を含む）' : ''}</p>
+           <p class="v2-score-card__score"><span class="v2-score-card__num">${sc.displayTotal}</span><span class="v2-score-card__max">/ 100</span></p>
+           <span class="v2-stage-badge">Stage ${sc.stage.level}｜${esc(sc.stage.name)}</span>
+           <p class="v2-score-card__sub">回答できた割合：${sc.numericTotal} / ${CONFIG.scoring.totalQuestions}問</p>
+           ${refTotalNote}
+         </div>
+       </div>`;
 
-    // 領域別バー
+    // 領域別バー（参考値・未測定はバッジで区別）
     const barRows = CONFIG.domains.map((d) => {
       const dm = sc.domains[d.key];
-      const w = dm.valid ? dm.score : 0;
-      const val = dm.valid ? `${dm.score}` : '保留';
+      const w = dm.displayScore;
+      const tag = dm.valid ? '' : (dm.hasData
+        ? '<span class="v2-bar-row__tag">参考値</span>'
+        : '<span class="v2-bar-row__tag v2-bar-row__tag--none">未測定</span>');
       return `<div class="v2-bar-row">
-        <span class="v2-bar-row__name">${esc(d.label)}</span>
-        <span class="v2-bar-row__track"><span class="v2-bar-row__fill" style="width:${w}%"></span></span>
-        <span class="v2-bar-row__val${dm.valid ? '' : ' is-reserved'}">${val}</span>
+        <span class="v2-bar-row__name">${esc(d.label)}${tag}</span>
+        <span class="v2-bar-row__track"><span class="v2-bar-row__fill${dm.valid ? '' : ' is-reference'}" style="width:${w}%"></span></span>
+        <span class="v2-bar-row__val${dm.valid ? '' : ' is-reserved'}">${dm.displayScore}</span>
       </div>`;
     }).join('');
 
@@ -1094,11 +1089,11 @@
          </div>`
       : '';
 
-    // 優先的に取り組むべき観点（有効な低得点から最大2つ・番号カード）
+    // 優先的に取り組むべき観点（回答のある観点の低得点から最大2つ・番号カード）
     const weak = CONFIG.domains
       .map((d) => ({ key: d.key, label: d.label, dm: sc.domains[d.key] }))
-      .filter((x) => x.dm.valid)
-      .sort((a, b) => a.dm.score - b.dm.score)
+      .filter((x) => x.dm.hasData)
+      .sort((a, b) => a.dm.displayScore - b.dm.displayScore)
       .slice(0, 2);
     const priorityBlock = weak.length
       ? `<div class="v2-rcard">
@@ -1106,10 +1101,11 @@
            <div class="v2-prio">
              ${weak.map((x, i) => {
                const a = ACTIONS[x.key];
+               const refTag = x.dm.isReference ? '<span class="v2-prio__ref">参考値</span>' : '';
                return `<div class="v2-prio__item">
                  <span class="v2-prio__num">${String(i + 1).padStart(2, '0')}</span>
                  <div class="v2-prio__body">
-                   <p class="v2-prio__name">${esc(x.label)}<span class="v2-prio__score">${x.dm.score} / 100</span></p>
+                   <p class="v2-prio__name">${esc(x.label)}${refTag}<span class="v2-prio__score">${x.dm.displayScore} / 100</span></p>
                    ${a ? `<p class="v2-prio__act">${esc(a.firstStep)}</p>` : ''}
                  </div>
                </div>`;
@@ -1126,7 +1122,7 @@
     const dkBlock = renderDontKnowList(sc);
 
     setScreen(`
-      <section class="v2-screen v2-result">
+      <section class="v2-screen v2-result${gated ? ' is-gated' : ''}">
         <div class="v2-inner v2-inner--result">
           <div class="v2-rhead">
             <p class="v2-rhead__eyebrow">ASSESSMENT REPORT</p>
@@ -1158,8 +1154,6 @@
             <a id="v2-consult" href="${esc(CONFIG.consultUrl)}" target="_blank" rel="noopener" class="btn btn--primary btn--block">${esc(CONFIG.copy.consultCta)}</a>
           </div>
 
-          ${renderReferenceSection()}
-
           <div class="v2-share">
             <p class="v2-share__label">診断ツールを共有する</p>
             <div class="v2-share__btns">
@@ -1174,9 +1168,6 @@
         </div>
       </section>
     `);
-
-    // 参考データの折りたたみ・入力
-    bindReferenceSection();
 
     // 詳細レポート
     document.getElementById('v2-report').addEventListener('click', () => openReport());
@@ -1199,6 +1190,82 @@
     document.getElementById('v2-share-x').addEventListener('click', () => analytics.push('share_click', { sns: 'x' }));
 
     document.getElementById('v2-retry').addEventListener('click', () => resetAll());
+
+    // 連絡先ゲート（モーダル）。結果は背景にぼかして表示。
+    if (gated) mountContactGate();
+  }
+
+  /* ============================================================
+     9-2. 連絡先ゲート（結果の上に重ねるモーダル）
+  ============================================================ */
+  function mountContactGate() {
+    analytics.once('contact_gate_view', { version: 'v2' });
+    const c = state.contact;
+    const overlay = document.createElement('div');
+    overlay.className = 'v2-gate';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'v2-gate-title');
+    overlay.innerHTML = `
+      <div class="v2-gate__backdrop"></div>
+      <div class="v2-gate__modal">
+        <p class="v2-gate__eyebrow">診断完了</p>
+        <h2 id="v2-gate-title" class="v2-gate__title">診断結果の準備ができました</h2>
+        <p class="v2-gate__lead">以下をご入力いただくと、背景の診断結果を表示します（すべて必須）。</p>
+        <form id="v2-contact-form" class="v2-form" novalidate>
+          <div class="v2-field">
+            <label class="v2-label" for="v2-c-company">会社名 <span class="v2-req">必須</span></label>
+            <input id="v2-c-company" class="v2-input" type="text" maxlength="100" autocomplete="organization" value="${esc(c.company)}" required>
+          </div>
+          <div class="v2-field">
+            <label class="v2-label" for="v2-c-name">氏名 <span class="v2-req">必須</span></label>
+            <input id="v2-c-name" class="v2-input" type="text" maxlength="50" autocomplete="name" value="${esc(c.name)}" required>
+          </div>
+          <div class="v2-field">
+            <label class="v2-label" for="v2-c-email">会社メールアドレス <span class="v2-req">必須</span></label>
+            <input id="v2-c-email" class="v2-input" type="email" maxlength="100" autocomplete="email" placeholder="you@company.co.jp" value="${esc(c.email)}" required>
+            <p class="v2-field__error" id="v2-c-email-err" hidden>メールアドレスの形式をご確認ください。</p>
+          </div>
+          <p class="v2-note v2-contact__privacy">ご入力いただいた情報は、診断結果のご案内とサービスのご連絡に利用します。詳しくは<a href="${esc(CONFIG.privacyUrl)}" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p>
+          <button type="submit" id="v2-c-submit" class="btn btn--primary btn--large btn--block" disabled>診断結果を見る</button>
+        </form>
+      </div>`;
+    root().appendChild(overlay);
+    document.body.classList.add('v2-gate-open');
+
+    const form = overlay.querySelector('#v2-contact-form');
+    const btn = overlay.querySelector('#v2-c-submit');
+    const companyEl = overlay.querySelector('#v2-c-company');
+    const nameEl = overlay.querySelector('#v2-c-name');
+    const emailEl = overlay.querySelector('#v2-c-email');
+    const emailErr = overlay.querySelector('#v2-c-email-err');
+    const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+    const check = () => {
+      btn.disabled = !(companyEl.value.trim() && nameEl.value.trim() && emailOk(emailEl.value));
+    };
+    form.addEventListener('input', check);
+    emailEl.addEventListener('blur', () => {
+      emailErr.hidden = !(emailEl.value.trim() && !emailOk(emailEl.value));
+    });
+    check();
+    // フォーカスを最初の項目へ
+    setTimeout(() => companyEl.focus(), 60);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!emailOk(emailEl.value)) { emailErr.hidden = false; return; }
+      state.contact.company = companyEl.value.trim();
+      state.contact.name = nameEl.value.trim();
+      state.contact.email = emailEl.value.trim();
+      analytics.once('contact_submit', { version: 'v2' }); // PIIは送らない
+      maybeSubmit(state.scores);
+      // 診断完了：一時保存をクリアして結果を表示
+      clearProgress();
+      overlay.remove();
+      document.body.classList.remove('v2-gate-open');
+      const sec = root().querySelector('.v2-result');
+      if (sec) sec.classList.remove('is-gated');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
 
   function renderTypeHead(sc) {
@@ -1212,17 +1279,16 @@
       </div>`;
   }
 
-  function renderReservedHead(sc) {
-    const reserved = CONFIG.domains.filter((d) => !sc.domains[d.key].valid)
+  function renderReferenceHead(sc) {
+    const reference = CONFIG.domains.filter((d) => !sc.domains[d.key].valid)
       .map((d) => `${d.label}（数値回答${sc.domains[d.key].numericCount}問）`);
-    const validList = CONFIG.domains.filter((d) => sc.domains[d.key].valid)
-      .map((d) => `${d.label} ${sc.domains[d.key].score}点`);
+    const act = getActionFor(sc);
     return `
-      <div class="v2-type-head v2-type-head--reserved">
-        <div class="v2-type-head__badge">判定保留</div>
-        <h2 class="v2-type-head__name">もう少し情報があると診断できます</h2>
-        <p class="v2-type-head__reason">次の観点は数値回答が3問に満たないため保留しています：${esc(reserved.join('、'))}。</p>
-        ${validList.length ? `<p class="v2-type-head__first"><strong>確認できている観点</strong>　${esc(validList.join(' / '))}</p>` : ''}
+      <div class="v2-type-head v2-type-head--reference">
+        <div class="v2-type-head__badge">参考値を含む結果</div>
+        <h2 class="v2-type-head__name">現在の回答にもとづく診断結果です</h2>
+        <p class="v2-type-head__reason">次の観点は数値回答が3問未満のため<strong>参考値</strong>として表示しています：${esc(reference.join('、'))}。より正確な診断には、これらの観点の回答を増やすことをおすすめします。</p>
+        ${act ? `<p class="v2-type-head__first"><strong>最初の一手</strong>　${esc(act.firstStep)}</p>` : ''}
       </div>`;
   }
 
@@ -1483,11 +1549,12 @@
     const dateStr = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
 
     /* ---- P1 表紙＋総合サマリー ---- */
-    const summary = sc.hasReserved
-      ? '<p>一部の観点が判定保留のため、総合点・ステージ・組織タイプは表示していません。回答できた観点の内容をご確認ください。</p>'
-      : `<p class="print-total">総合スコア <strong>${sc.displayTotal}</strong> / 100　｜　Stage ${sc.stage.level}（${esc(sc.stage.name)}）</p>
+    const summary = sc.type
+      ? `<p class="print-total">総合スコア <strong>${sc.displayTotal}</strong> / 100　｜　Stage ${sc.stage.level}（${esc(sc.stage.name)}）</p>
          <p>組織タイプ：<strong>${esc(sc.type.name)}</strong></p>
-         <p>${esc(sc.type.reason)}</p>`;
+         <p>${esc(sc.type.reason)}</p>`
+      : `<p class="print-total">総合スコア <strong>${sc.displayTotal}</strong> / 100（参考値を含む）　｜　Stage ${sc.stage.level}（${esc(sc.stage.name)}）</p>
+         <p>回答が3問未満の観点は参考値（* 印）として算出に含めています。より正確な診断には、該当観点の回答を増やすことをおすすめします。</p>`;
     let html = `
       <div class="print-page">
         <p class="print-eyebrow">ASSESSMENT REPORT</p>
@@ -1502,16 +1569,18 @@
     /* ---- P2 観点別スコアの詳細 ---- */
     const domainRows = CONFIG.domains.map((d) => {
       const dm = sc.domains[d.key];
-      if (!dm.valid) {
+      if (!dm.valid && !dm.hasData) {
         return `<div class="print-dd">
-          <div class="print-dd__head"><span class="print-dd__name">${esc(d.label)}</span><span class="print-dd__score print-dd__score--rsv">判定保留</span></div>
-          <p class="print-dd__desc">数値回答が3問未満のため判定を保留しています。「把握していない」項目の確認から始めるとよいでしょう。</p>
+          <div class="print-dd__head"><span class="print-dd__name">${esc(d.label)}</span><span class="print-dd__score print-dd__score--rsv">未測定</span></div>
+          <p class="print-dd__desc">この観点は数値回答がなく、スコアを算出できませんでした。「把握していない」項目の確認から始めるとよいでしょう。</p>
         </div>`;
       }
+      const refMark = dm.valid ? '' : '<span class="print-dd__refbadge">参考値</span>';
+      const refNote = dm.valid ? '' : '（数値回答が3問未満のため参考値です）';
       return `<div class="print-dd">
-        <div class="print-dd__head"><span class="print-dd__name">${esc(d.label)}</span><span class="print-dd__score">${dm.score} / 100</span></div>
-        <div class="print-bar"><span class="print-bar__fill" style="width:${dm.score}%"></span></div>
-        <p class="print-dd__desc">${esc(DOMAIN_NARRATIVE[d.key][scoreBand(dm.score)])}</p>
+        <div class="print-dd__head"><span class="print-dd__name">${esc(d.label)}${refMark}</span><span class="print-dd__score${dm.valid ? '' : ' print-dd__score--rsv'}">${dm.displayScore} / 100</span></div>
+        <div class="print-bar"><span class="print-bar__fill" style="width:${dm.displayScore}%"></span></div>
+        <p class="print-dd__desc">${esc(DOMAIN_NARRATIVE[d.key][scoreBand(dm.displayScore)])}${refNote}</p>
       </div>`;
     }).join('');
     html += `
@@ -1544,7 +1613,8 @@
         </tr>`;
       }).join('');
       const dm = sc.domains[d.key];
-      const sub = dm.valid ? `${dm.score} / 100` : '判定保留';
+      const sub = dm.valid ? `${dm.displayScore} / 100`
+        : (dm.hasData ? `${dm.displayScore} / 100（参考値）` : '未測定');
       return `<h3 class="print-qh">${esc(d.label)}　<span class="print-qh__sub">観点スコア：${sub}</span></h3>
         <table class="print-qtable"><tbody>${rows}</tbody></table>`;
     }).join('');
@@ -1557,7 +1627,7 @@
 
     /* ---- P4 課題への取り組み施策例（一般論） ---- */
     const weak = CONFIG.domains.map((d) => ({ key: d.key, label: d.label, dm: sc.domains[d.key] }))
-      .filter((x) => x.dm.valid).sort((a, b) => a.dm.score - b.dm.score).slice(0, 2);
+      .filter((x) => x.dm.hasData).sort((a, b) => a.dm.displayScore - b.dm.displayScore).slice(0, 2);
     const playHtml = weak.length ? weak.map((x) => {
       const pb = PLAYBOOK[x.key];
       const items = pb.items.map((it) => `
@@ -1567,12 +1637,13 @@
           <p class="print-play__line"><strong>進め方の例：</strong>${esc(it.how)}</p>
           <p class="print-play__line"><strong>つまずきやすい点：</strong>${esc(it.pitfall)}</p>
         </div>`).join('');
+      const refMark = x.dm.isReference ? '（参考値）' : '';
       return `<div class="print-playgroup">
-        <h3>${esc(x.label)}（${x.dm.score} / 100）</h3>
+        <h3>${esc(x.label)}（${x.dm.displayScore} / 100${refMark}）</h3>
         ${items}
         <p class="print-nodia">${esc(pb.nodia)}</p>
       </div>`;
-    }).join('') : '<p>判定できた観点が少ないため、施策例の提示は控えています。まずは「把握していない」項目の整理から始めることをおすすめします。</p>';
+    }).join('') : '<p>回答のある観点が少ないため、施策例の提示は控えています。まずは「把握していない」項目の整理から始めることをおすすめします。</p>';
     html += `
       <div class="print-page">
         <h2>課題への取り組み施策例</h2>
@@ -1679,6 +1750,8 @@
     state.refData = {};
     state.sessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
     analytics.fired = {};
+    clearProgress();
+    document.body.classList.remove('v2-gate-open');
     const area = document.getElementById('print-area');
     if (area) { area.hidden = true; area.innerHTML = ''; }
     renderLP();
@@ -1692,6 +1765,25 @@
     if (!el) return; // ルーターがv2でない場合は何もしない
     el.hidden = false;
     state.sessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+
+    // リロード時の復元（sessionStorage・未完了の回答のみ）
+    const saved = loadProgress();
+    if (saved && saved.v === 1) {
+      state.attr = Object.assign({ industry: '', size: '', jobRole: '' }, saved.attr || {});
+      state.answers = saved.answers || {};
+      const attrComplete = state.attr.industry && state.attr.size && state.attr.jobRole;
+      const hasAnswers = Object.keys(state.answers).length > 0;
+      if (saved.phase === 'question' && attrComplete) {
+        state.order = CONFIG.questions.slice();
+        state.idx = Math.min(Math.max(saved.idx | 0, 0), state.order.length - 1);
+        renderQuestion();
+        return;
+      }
+      if (saved.phase === 'attr' || hasAnswers) {
+        renderAttr();
+        return;
+      }
+    }
     renderLP();
   }
 
