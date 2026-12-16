@@ -94,7 +94,7 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 .site-header__inner {
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -1449,7 +1449,7 @@ button { cursor: pointer; font-family: inherit; }
 
   .progress-nav__item.is-done .progress-nav__dot::after { font-size: 11px; }
 
-  .site-header { padding: 14px 32px; }
+  .site-header { padding: 14px 20px; }
 
   .site-header__logo { height: 48px; }
 
@@ -1526,6 +1526,7 @@ button { cursor: pointer; font-family: inherit; }
 .v2-hero__title {
   font-size: clamp(30px, 5.2vw, 52px); font-weight: 700; line-height: 1.18;
   letter-spacing: .01em; color: #fff; margin: 0 0 14px;
+  word-break: keep-all; overflow-wrap: break-word;
 }
 .v2-hero__subtitle {
   font-size: clamp(17px, 2.3vw, 23px); font-weight: 600; line-height: 1.5;
@@ -1843,6 +1844,16 @@ button { cursor: pointer; font-family: inherit; }
   .v2-dot--xl { width: 44px; height: 44px; }
   .v2-dot--l { width: 38px; height: 38px; }
   .v2-dot--m { width: 32px; height: 32px; }
+}
+
+/* --- サイトフッター（v2のみ表示） --- */
+.site-footer { display: none; background: var(--gradient-hero); color: #fff; }
+[data-cos-version="v2"] .site-footer { display: block; }
+.site-footer__copy {
+  max-width: 1200px; margin: 0 auto; padding: 20px;
+  text-align: center;
+  font-family: var(--font-num); font-size: 12px; letter-spacing: .04em;
+  color: rgba(255,255,255,.70);
 }
 
 /* --- 印刷（PDF） --- */
