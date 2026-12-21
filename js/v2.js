@@ -676,18 +676,18 @@
             <div class="v2-hero__main">
               <span class="v2-hero__eyebrow">${esc(c.audience)}</span>
               <h1 class="v2-hero__title">${esc(c.heroMainTitle).replace('推進度診断', '<wbr>推進度診断')}</h1>
-              <p class="v2-hero__subtitle">${esc(c.heroSubtitle)}</p>
               <p class="v2-hero__lead">${esc(c.heroDescription)}</p>
               <div class="v2-hero__actions">
-                <button id="v2-start-lp" class="btn btn--primary btn--large v2-hero__cta">${esc(c.ctaMain)}</button>
+                <button id="v2-start-lp" class="btn v2-hero__cta">${esc(c.ctaMain)}</button>
+                <span class="v2-hero__meta">全24問・約5分</span>
               </div>
-              <p class="v2-hero__meta">${esc(c.ctaNote)}</p>
+              <img class="v2-hero__compass" src="compass.webp" alt="" aria-hidden="true" width="420" height="420" loading="eager" decoding="async">
             </div>
 
             <aside class="v2-hero__preview" aria-label="診断結果のサンプル">
               <div class="v2-dash">
                 <div class="v2-dash__head">
-                  <span class="v2-dash__badge">サンプル</span>
+                  <span class="v2-dash__title">診断結果のサンプル</span>
                   <span class="v2-dash__stage">Stage ${sample.stageLevel}｜${esc(sample.stageName)}</span>
                 </div>
                 <div class="v2-dash__top">
@@ -727,7 +727,7 @@
         <polygon points="${poly(0.66)}" fill="none" stroke="#E8EDF2" stroke-width="1"/>
         <polygon points="${poly(0.33)}" fill="none" stroke="#E8EDF2" stroke-width="1"/>
         ${axes}
-        <polygon points="${dataPoly}" fill="rgba(45,139,146,0.20)" stroke="#2D8B92" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="${dataPoly}" fill="rgba(74,190,183,0.42)" stroke="#2D8B92" stroke-width="2.5" stroke-linejoin="round"/>
         ${dots}
       </svg>`;
   }
