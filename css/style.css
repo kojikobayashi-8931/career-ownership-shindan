@@ -1502,7 +1502,7 @@ button { cursor: pointer; font-family: inherit; }
   position: relative; overflow: hidden;
   background: var(--gradient-hero);
   color: #fff;
-  padding: clamp(40px, 7vw, 88px) 20px;
+  padding: clamp(28px, 4.5vw, 56px) 20px;
 }
 /* 背景の幾何学的な装飾（控えめ） */
 .v2-hero::after {
@@ -1514,18 +1514,20 @@ button { cursor: pointer; font-family: inherit; }
 .v2-hero__inner {
   position: relative; z-index: 1;
   max-width: 1200px; margin: 0 auto;
-  display: grid; grid-template-columns: 1fr; gap: clamp(28px, 5vw, 52px);
+  display: grid; grid-template-columns: 1fr;
+  gap: clamp(16px, 2.4vw, 22px) clamp(28px, 5vw, 52px);
   align-items: center;
 }
 .v2-hero__eyebrow {
+  grid-column: 1 / -1; justify-self: start;
   display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .04em;
   color: #fff; background: rgba(255,255,255,.14);
   border: 1px solid rgba(255,255,255,.22);
-  padding: 5px 14px; border-radius: 999px; margin-bottom: 20px;
+  padding: 5px 14px; border-radius: 999px; margin: 0;
 }
 .v2-hero__title {
-  font-size: clamp(30px, 5.2vw, 52px); font-weight: 700; line-height: 1.18;
-  letter-spacing: .01em; color: #fff; margin: 0 0 14px;
+  font-size: clamp(30px, 5.2vw, 52px); font-weight: 700; line-height: 1.16;
+  letter-spacing: .01em; color: #fff; margin: 0 0 12px;
   word-break: keep-all; overflow-wrap: break-word;
 }
 .v2-hero__subtitle {
@@ -1533,12 +1535,12 @@ button { cursor: pointer; font-family: inherit; }
   color: #D8E8E9; margin: 0 0 18px;
 }
 .v2-hero__lead {
-  font-size: clamp(15px, 1.4vw, 17px); line-height: 1.9;
-  color: rgba(255,255,255,.80); margin: 0 0 28px; max-width: 46em;
+  font-size: clamp(15px, 1.4vw, 17px); line-height: 1.85;
+  color: rgba(255,255,255,.80); margin: 0 0 20px; max-width: 46em;
 }
 .v2-hero__actions {
   display: flex; flex-direction: column; align-items: stretch;
-  gap: 12px; margin: 30px 0 0;
+  gap: 12px; margin: 22px 0 0;
 }
 .v2-hero__cta {
   width: 100%; height: 62px; font-size: 17px; font-weight: 700;
@@ -1554,19 +1556,20 @@ button { cursor: pointer; font-family: inherit; }
 }
 .v2-hero__cta:hover::after { transform: translateX(4px); }
 .v2-hero__meta { font-size: 13px; color: rgba(255,255,255,.72); margin: 0; text-align: center; }
-.v2-hero__main { position: relative; }
+.v2-hero__main { position: relative; display: flex; flex-direction: column; }
 .v2-hero__compass {
-  display: none; width: clamp(240px, 26vw, 360px); height: auto;
-  margin: 44px 0 0 -8px;
+  display: none; width: clamp(220px, 22vw, 290px); height: auto;
+  margin: 24px 0 0 -8px;
   filter: drop-shadow(26px 30px 34px rgba(3,18,32,.55)) drop-shadow(10px 12px 16px rgba(3,18,32,.38));
 }
 
 @media (min-width: 1024px) {
-  .v2-hero__inner { grid-template-columns: 1.05fr .95fr; }
-  .v2-hero__actions { flex-direction: row; align-items: center; gap: 20px; margin-top: 34px; }
+  .v2-hero__inner { grid-template-columns: 1.05fr .95fr; align-items: stretch; }
+  .v2-hero__eyebrow { align-self: start; }
+  .v2-hero__actions { flex-direction: row; align-items: center; gap: 20px; margin-top: 24px; }
   .v2-hero__cta { width: auto; min-width: 300px; }
   .v2-hero__meta { text-align: left; }
-  .v2-hero__compass { display: block; }
+  .v2-hero__compass { display: block; margin: 24px 0 0 -8px; margin-top: auto; }
 }
 
 /* 結果サンプル・ダッシュボード（イラストではなく実スコアのダッシュボード） */
