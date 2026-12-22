@@ -673,8 +673,8 @@
       <section class="v2-screen v2-lp">
         <section class="v2-hero">
           <div class="v2-hero__inner">
+            <span class="v2-hero__eyebrow">${esc(c.audience)}</span>
             <div class="v2-hero__main">
-              <span class="v2-hero__eyebrow">${esc(c.audience)}</span>
               <h1 class="v2-hero__title">${esc(c.heroMainTitle).replace('推進度診断', '<wbr>推進度診断')}</h1>
               <p class="v2-hero__lead">${esc(c.heroDescription)}</p>
               <div class="v2-hero__actions">
